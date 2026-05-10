@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Ekranı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-pink: #ff00ff;
+            --neon-pink-glow: rgba(255, 0, 255, 0.6);
+            --bg-dark: #050505;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: white;
+            overflow: hidden;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Giriş Paneli */
+        .glass-panel {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 40px;
+            padding: 3rem;
+            width: 90%;
+            max-width: 440px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
+            z-index: 10;
+        }
+
+        .system-header {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            background: linear-gradient(to bottom, #fff, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 4px;
+        }
+
+        /* Fosforlu Pembe Neon Inputlar */
+        input {
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 2px solid rgba(255, 0, 255, 0.1) !important;
+            color: var(--neon-pink) !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            font-size: 1.2rem;
+            letter-spacing: 8px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--neon-pink) !important;
+            box-shadow: 0 0 15px var(--neon-pink-glow), inset 0 0 5px var(--neon-pink-glow);
+            background: rgba(255, 0, 255, 0.05) !important;
+        }
+
+        /* Hata Titremesi */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); border-color: #ff0000 !important; }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .input-error {
+            animation: shake 0.4s ease-in-out;
+            border-color: #ff0000 !important;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5) !important;
+        }
+
+        .btn-access {
+            background: transparent;
+            border: 2px solid var(--neon-pink);
+            color: var(--neon-pink);
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 5px var(--neon-pink);
+            box-shadow: 0 0 10px var(--neon-pink-glow);
+            transition: all 0.3s;
+        }
+
+        .btn-access:hover {
+            background: var(--neon-pink);
+            color: black;
+            box-shadow: 0 0 30px var(--neon-pink);
+        }
+
+        /* Hediye Ekranı */
+        #gift-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #ffcbfd;
+            z-index: 100;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 5vh;
+        }
+
+        .cursive-title {
+            font-family: 'Dancing Script', cursive;
+            color: #000;
+            line-height: 1.2;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 1s ease-out;
+        }
+
+        .stamp-btn {
+            width: 140px;
+            height: 140px;
+            background: #e11d48;
+            border-radius: 50%;
+            border: 6px double #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(225, 29, 72, 0.4);
+            z-index: 110;
+            margin-top: 10vh;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .photo-frame {
+            width: 320px;
+            height: 420px;
+            background: rgb(255, 255, 255);
+            padding: 15px;
+            padding-bottom: 70px;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.15);
+            transform: rotate(-4deg) translateY(100vh);
+            transition: transform 1.5s cubic-bezier(0.19, 1, 0.22, 1);
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 1px solid #616161;
+        }
+
+        .photo-label {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: #444;
+        }
+
+        #heartCanvas {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 105;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- GİRİŞ EKRANI -->
+    <div id="login-container" class="glass-panel">
+        <h1 class="system-header text-xl font-bold mb-12">Giriş Yapınız</h1>
+        
+        <div class="space-y-8">
+            <div class="relative">
+                <span class="text-[10px] text-gray-500 uppercase tracking-[0.3em] ml-2 block mb-2">İsim</span>
+                <input type="password" id="input-name" placeholder="••••" class="w-full py-4 rounded-full">
+            </div>
+            
+            <div class="relative">
+                <span class="text-[10px] text-gray-500 uppercase tracking-[0.3em] ml-2 block mb-2">Soyisim</span>
+                <input type="password" id="input-surname" placeholder="••••" class="w-full py-4 rounded-full">
+            </div>
+            
+            <div class="relative">
+                <span class="text-[10px] text-gray-500 uppercase tracking-[0.3em] ml-2 block mb-2">Doğum Günüm?(gg.aa.yy)</span>
+                <input type="password" id="input-password" placeholder="••••" class="w-full py-4 rounded-full">
+            </div>
+
+            <button onclick="checkAccess()" id="mainBtn" class="btn-access w-full py-5 rounded-full font-bold mt-4 tracking-widest">
+                Giriş yap
+            </button>
+        </div>
+    </div>
+
+    <!-- HEDİYE EKRANI -->
+    <div id="gift-screen">
+        <canvas id="heartCanvas"></canvas>
+        
+        <!-- Üst kısım mesajları -->
+        <div id="header-messages" class="mt-8 flex flex-col items-center">
+            <h1 class="cursive-title text-4xl md:text-5xl mb-2">Dünyanın En Güzel Annesi ❤️</h1>
+            <h2 class="cursive-title text-2xl md:text-3xl text-gray-700" style="transition-delay: 0.2s;">Anneler günün kutlu olsun canım annem</h2>
+        </div>
+
+        <!-- Pul -->
+        <div id="stamp" class="stamp-btn" onclick="openSurprise()">
+            PULU ÇEK
+        </div>
+
+        <!-- Fotoğraf -->
+        <div id="photo-container" class="photo-frame">
+            <img src="Adsız tasarım.jpg" alt="Family">
+            <div class="photo-label">Zehra & Eymen</div>
+        </div>
+    </div>
+
+    <script>
+        const AUTH = {
+            name: "zehra",
+            surname: "suran",
+            pass: "15.04.2010"
+        };
+
+        let tries = 0;
+
+        function checkAccess() {
+            const nVal = document.getElementById('input-name').value.trim().toLowerCase();
+            const sVal = document.getElementById('input-surname').value.trim().toLowerCase();
+            const pVal = document.getElementById('input-password').value;
+            const btn = document.getElementById('mainBtn');
+
+            let error = false;
+
+            // İsim Kontrol
+            if(nVal !== AUTH.name) {
+                document.getElementById('input-name').classList.add('input-error');
+                error = true;
+            } else {
+                document.getElementById('input-name').classList.remove('input-error');
+            }
+
+            // Soyisim Kontrol
+            if(sVal !== AUTH.surname) {
+                document.getElementById('input-surname').classList.add('input-error');
+                error = true;
+            } else {
+                document.getElementById('input-surname').classList.remove('input-error');
+            }
+
+            // Şifre Kontrol
+            if(pVal !== AUTH.pass) {
+                document.getElementById('input-password').classList.add('input-error');
+                error = true;
+            } else {
+                document.getElementById('input-password').classList.remove('input-error');
+            }
+
+            if(!error) {
+                // SUCCESS
+                const panel = document.getElementById('login-container');
+                panel.style.transition = "all 1s cubic-bezier(0.4, 0, 0.2, 1)";
+                panel.style.opacity = "0";
+                panel.style.transform = "scale(0.8) translateY(-50px)";
+                
+                setTimeout(() => {
+                    panel.style.display = "none";
+                    document.getElementById('gift-screen').style.display = "flex";
+                }, 1000);
+            } else {
+                // FAIL
+                tries++;
+                setTimeout(() => {
+                    document.querySelectorAll('input').forEach(i => i.classList.remove('input-error'));
+                }, 400);
+
+                if(tries === 1) btn.innerText = "DOĞRU GİRDİĞİNE EMİN MİSİN?";
+                else if(tries === 2) btn.innerText = "ŞİFREYİ BENDEN GİZLEYEMEZSİN :)";
+                else btn.innerText = "HADİ ANEM";
+            }
+        }
+
+        function openSurprise() {
+            const stamp = document.getElementById('stamp');
+            const frame = document.getElementById('photo-container');
+            const titles = document.querySelectorAll('.cursive-title');
+
+            // Pulu uçur
+            stamp.style.transform = "translateY(-800px) rotate(45deg) scale(0)";
+            stamp.style.opacity = "0";
+            stamp.style.pointerEvents = "none";
+
+            // Başlıkları ve fotoğrafı getir
+            setTimeout(() => {
+                titles.forEach(t => {
+                    t.style.opacity = "1";
+                    t.style.transform = "translateY(0)";
+                });
+                frame.style.transform = "rotate(0deg) translateY(-20px)";
+                startHeartEffect();
+            }, 400);
+        }
+
+        // --- KALP EFEKTİ ---
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        let heartList = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+
+        class ParticleHeart {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 50;
+                this.size = Math.random() * 12 + 8;
+                this.speedY = Math.random() * 2 + 2;
+                this.speedX = Math.sin(Math.random() * 5) * 1;
+                this.opacity = 1;
+                this.color = `hsl(${Math.random() * 20 + 340}, 80%, 60%)`;
+            }
+            update() {
+                this.y -= this.speedY;
+                this.x += this.speedX;
+                this.opacity -= 0.004;
+                if(this.opacity <= 0) this.reset();
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.translate(this.x, this.y);
+                ctx.beginPath();
+                const d = this.size;
+                ctx.moveTo(0, d/4);
+                ctx.bezierCurveTo(0, 0, -d/2, 0, -d/2, d/4);
+                ctx.bezierCurveTo(-d/2, d/2, 0, d*0.75, 0, d);
+                ctx.bezierCurveTo(0, d*0.75, d/2, d/2, d/2, d/4);
+                ctx.bezierCurveTo(d/2, 0, 0, 0, 0, d/4);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function startHeartEffect() {
+            for(let i=0; i<50; i++) heartList.push(new ParticleHeart());
+            function loop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                heartList.forEach(h => {
+                    h.update();
+                    h.draw();
+                });
+                requestAnimationFrame(loop);
+            }
+            loop();
+        }
+    </script>
+</body>
+</html>
